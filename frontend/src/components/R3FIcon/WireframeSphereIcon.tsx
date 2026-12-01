@@ -1,5 +1,5 @@
 import { useRef, useState, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
@@ -18,12 +18,15 @@ export default function WireframeSphereIcon({
   const sphereRef = useRef<THREE.Group>(null);
   const groupRef = useRef<THREE.Mesh>(null);
   const { is } = useResponsive();
+  const invalidate = useThree((state) => state.invalidate);
 
   useFrame(() => {
     if (!sphereRef.current || !selected) return;
     sphereRef.current.rotation.y += 0.001;
     sphereRef.current.rotation.x += 0.0006;
     sphereRef.current.rotation.z += 0.0004;
+    // keep requesting frames while selected (canvas uses frameloop="demand")
+    invalidate();
   });
 
   const radius = 0.65;
@@ -45,6 +48,7 @@ export default function WireframeSphereIcon({
       opacity: selected ? 1 : 0.5,
       duration: duration / 1000,
       ease: "power2.out",
+      onUpdate: () => invalidate(),
     });
 
     const scale_t = selected ? 1 : 0.85;
@@ -55,6 +59,7 @@ export default function WireframeSphereIcon({
       z: scale_t,
       duration: duration / 1000,
       ease: "power2.out",
+      onUpdate: () => invalidate(),
     });
   }, [selected]);
 

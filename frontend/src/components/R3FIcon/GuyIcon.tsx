@@ -1,5 +1,5 @@
 import { useRef, useState, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
@@ -20,6 +20,7 @@ export default function GuyIcon({
   const { scene } = useGLTF("/assets/guy.glb");
   const guyRef = useRef<THREE.Group>(null);
   const { is } = useResponsive();
+  const invalidate = useThree((state) => state.invalidate);
 
   const [material] = useState<THREE.MeshBasicMaterial>(
     new THREE.MeshBasicMaterial({
@@ -37,6 +38,7 @@ export default function GuyIcon({
       z: scale_t,
       duration: duration / 1000,
       ease: "power2.out",
+      onUpdate: () => invalidate(),
     });
 
     const r = selected ? 255 : 70;
@@ -49,6 +51,7 @@ export default function GuyIcon({
       b: b / 255,
       duration: duration / 1000,
       ease: "power2.out",
+      onUpdate: () => invalidate(),
     });
   }, [selected]);
 
@@ -64,6 +67,8 @@ export default function GuyIcon({
   useFrame(() => {
     if (!guyRef.current || !selected) return;
     guyRef.current.rotation.y += 0.002;
+    // keep requesting frames while selected (canvas uses frameloop="demand")
+    invalidate();
   });
 
   const luminanceThreshold = 0.8;

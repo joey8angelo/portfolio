@@ -4,6 +4,7 @@ import { gsap } from "gsap";
 import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { Svg } from "@react-three/drei";
 import * as THREE from "three";
+import { useThree } from "@react-three/fiber";
 import { DitherEffect } from "../../features/Effects/Dither/Dither";
 import useResponsive from "../../hooks/useResponsive";
 
@@ -16,6 +17,7 @@ export default function PulsarIcon({
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const { is } = useResponsive();
+  const invalidate = useThree((state) => state.invalidate);
 
   useGSAP(() => {
     if (!groupRef.current) return;
@@ -26,6 +28,7 @@ export default function PulsarIcon({
       z: scale_t,
       duration: duration / 1000,
       ease: "power2.out",
+      onUpdate: () => invalidate(),
     });
   }, [selected]);
 
