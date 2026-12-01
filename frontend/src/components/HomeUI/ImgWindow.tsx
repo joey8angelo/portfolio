@@ -72,6 +72,8 @@ export default function ImgWindow({
                 className="pointer-events-none p-3 w-full h-full object-cover"
                 autoPlay={!is("sm")}
                 loop={!is("sm")}
+                muted
+                playsInline
               >
                 {imgAlt}
               </video>
