@@ -37,10 +37,6 @@ function getSnapshot(): Breakpoint {
   );
 }
 
-function getWidthSnapshot(): number {
-  return typeof window !== "undefined" ? window.innerWidth : 1024;
-}
-
 function parseCondition(condition: string | Breakpoint): {
   operator: ">" | ">=" | "<" | "<=" | "=";
   bp: Breakpoint;
@@ -52,8 +48,9 @@ function parseCondition(condition: string | Breakpoint): {
 }
 
 export default function useResponsive() {
+  // only the breakpoint is subscribed, so resizing re-renders consumers only
+  // when the breakpoint changes, not on every resize event
   const breakpoint = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const width = useSyncExternalStore(subscribe, getWidthSnapshot, getWidthSnapshot);
 
   const currentIndex = breakpointOrder.indexOf(breakpoint);
 
@@ -76,5 +73,5 @@ export default function useResponsive() {
     }
   };
 
-  return { breakpoint, width, is };
+  return { breakpoint, is };
 }
